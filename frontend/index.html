@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valid Person Finder — Intelligence Lookup Tool</title>
+  <meta name="description" content="Discover the real person behind any company role. Enter a company name and designation to find their full name from verified public sources." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        Intelligence Tool
+      </div>
+      <h1 class="header-title">
+        <span class="gradient-text">Valid Person</span> Finder
+      </h1>
+      <p class="header-subtitle">
+        Discover who holds any role at any company — powered by real-time public intelligence.
+      </p>
+    </header>
+
+    <!-- Main search card -->
+    <main class="card main-card">
+      <form id="search-form" autocomplete="off">
+        <div class="form-grid">
+          <!-- Company input -->
+          <div class="input-group">
+            <label for="company" class="input-label">
+              <svg class="label-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/>
+              </svg>
+              Company Name
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="company"
+                name="company"
+                class="input-field"
+                placeholder="e.g. Apple, Tesla, Google"
+                required
+              />
+              <div class="input-highlight"></div>
+            </div>
+          </div>
+
+          <!-- Designation input -->
+          <div class="input-group">
+            <label for="designation" class="input-label">
+              <svg class="label-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/>
+              </svg>
+              Designation / Role
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="designation"
+                name="designation"
+                class="input-field"
+                placeholder="e.g. CEO, Founder, CTO"
+                required
+              />
+              <div class="input-highlight"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options row -->
+        <div class="options-row">
+          <label class="toggle-label" id="crew-toggle-label">
+            <div class="toggle-wrapper">
+              <input type="checkbox" id="use-crew" class="toggle-checkbox" />
+              <span class="toggle-track">
+                <span class="toggle-knob"></span>
+              </span>
+            </div>
+            <div class="toggle-text">
+              <span class="toggle-title">🤖 CrewAI Mode</span>
+              <span class="toggle-desc">Multi-agent pipeline — requires OpenAI API key</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" id="search-btn" class="search-btn">
+          <span class="btn-text">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+            </svg>
+            Find Person
+          </span>
+          <span class="btn-loader" hidden>
+            <span class="spinner"></span>
+            Searching...
+          </span>
+        </button>
+      </form>
+
+      <!-- Quick examples -->
+      <div class="examples-row">
+        <span class="examples-label">Try:</span>
+        <button class="example-chip" data-company="Apple" data-designation="CEO">Apple + CEO</button>
+        <button class="example-chip" data-company="Tesla" data-designation="CEO">Tesla + CEO</button>
+        <button class="example-chip" data-company="Google" data-designation="CTO">Google + CTO</button>
+        <button class="example-chip" data-company="Meta" data-designation="Founder">Meta + Founder</button>
+      </div>
+    </main>
+
+    <!-- Results section -->
+    <section id="results-section" class="results-section" hidden>
+      <!-- Success result card -->
+      <div id="result-card" class="card result-card" hidden>
+        <div class="result-header">
+          <div class="result-avatar" id="result-avatar">
+            <span id="result-initials">??</span>
+          </div>
+          <div class="result-meta">
+            <div class="result-name-row">
+              <h2 class="result-name" id="result-name">—</h2>
+              <div class="result-mode-badge" id="result-mode-badge"></div>
+            </div>
+            <p class="result-title" id="result-title">—</p>
+            <p class="result-company" id="result-company">—</p>
+          </div>
+        </div>
+
+        <div class="result-details">
+          <!-- Confidence score -->
+          <div class="detail-card confidence-card">
+            <div class="detail-label">Confidence Score</div>
+            <div class="confidence-bar-wrap">
+              <div class="confidence-bar">
+                <div class="confidence-fill" id="confidence-fill"></div>
+              </div>
+              <span class="confidence-value" id="confidence-value">0%</span>
+            </div>
+          </div>
+
+          <!-- Source URL -->
+          <div class="detail-card source-card">
+            <div class="detail-label">Primary Source</div>
+            <a id="result-source-url" class="source-link" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 20 20" fill="currentColor" class="source-icon">
+                <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/>
+                <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/>
+              </svg>
+              <span id="result-source-text">—</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Sources checked -->
+        <div class="sources-section" id="sources-section">
+          <div class="detail-label">Sources Checked</div>
+          <div class="sources-list" id="sources-list"></div>
+        </div>
+
+        <!-- Raw JSON toggle -->
+        <button class="json-toggle-btn" id="json-toggle-btn">
+          <svg viewBox="0 0 20 20" fill="currentColor" class="json-icon">
+            <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+          View Raw JSON
+        </button>
+        <pre class="json-output" id="json-output" hidden></pre>
+      </div>
+
+      <!-- Error card -->
+      <div id="error-card" class="card error-card" hidden>
+        <div class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="10" stroke-width="2"/>
+            <line x1="12" y1="8" x2="12" y2="12" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="error-title">No Result Found</h3>
+        <p class="error-message" id="error-message">—</p>
+        <button class="retry-btn" id="retry-btn">Try Again</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Built with DuckDuckGo Search · BeautifulSoup · CrewAI · FastAPI
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
